@@ -7,7 +7,7 @@ from app.modules.display.schemas import ScreenTokenResponse, TvDisplayBootstrapD
 
 
 class DisplayService:
-    """Business logic for Module M8 (Public TV Display)."""
+    """Xử lý nghiệp vụ Module M8 (Quản lý đường dẫn TV Display công cộng)."""
 
     async def generate_screen_token(
         self,
@@ -15,25 +15,25 @@ class DisplayService:
         actor: AuthenticatedUser,
         branch_id: UUID,
     ) -> ScreenTokenResponse:
-        """Generate or rotate 64-char Read-Only ScreenToken for Smart TV Display (FR-034).
+        """Tạo hoặc xoay vòng khóa bí mật 64 ký tự cho màn hình Smart TV (FR-034).
 
-        TODO:
-        1. Verify branch access (OWNER/MANAGER).
-        2. Deactivate previous active tokens for branch_id.
-        3. Create ScreenToken(token=generate_secure_token(48), is_active=True) and commit.
-        4. Return ScreenTokenResponse(token=..., display_url=f"{settings.PUBLIC_BASE_URL}/display/{token}").
+        CẦN LÀM:
+        1. Kiểm tra quyền chi nhánh (OWNER/MANAGER).
+        2. Vô hiệu hóa các token cũ của `branch_id`.
+        3. Tạo `ScreenToken(token=generate_secure_token(48), is_active=True)` và `await db.commit()`.
+        4. Trả về `ScreenTokenResponse(token=..., display_url=f"{settings.PUBLIC_BASE_URL}/display/{token}")`.
         """
-        raise NotImplementedError("TODO: Implement generate_screen_token")
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm tạo ScreenToken cho TV")
 
     async def get_tv_bootstrap(
         self, db: AsyncSession, screen_token: str
     ) -> TvDisplayBootstrapDto:
-        """Read-only bootstrap payload for SCR-08 TV Display (FR-035).
+        """Lấy dữ liệu ban đầu cho màn hình TV Display (chỉ đọc - FR-035).
 
-        TODO:
-        1. Validate active ScreenToken -> else 401 ERR_SCREEN_TOKEN_INVALID.
-        2. Load Branch, Organization, active Counters with current CALLED/SERVING tickets,
-           recent called list, and active Queues with current qr_token + waiting_count.
-        3. Return TvDisplayBootstrapDto (read-only).
+        CẦN LÀM:
+        1. Kiểm tra `screen_token` có hợp lệ và `is_active == True` không -> sai ném 401 ERR_SCREEN_TOKEN_INVALID.
+        2. Lấy thông tin Chi nhánh, Tổ chức, các Quầy kèm vé đang CALLED/SERVING,
+           danh sách vừa gọi gần đây, và các Hàng chờ kèm `qr_token` hiện tại + số người đang đợi.
+        3. Trả về `TvDisplayBootstrapDto`.
         """
-        raise NotImplementedError("TODO: Implement get_tv_bootstrap")
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm lấy dữ liệu màn hình TV")

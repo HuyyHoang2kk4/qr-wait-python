@@ -12,7 +12,7 @@ from app.core.config import settings
 
 
 class Base(DeclarativeBase):
-    """Base SQLAlchemy 2.0 Declarative model."""
+    """Lớp cha cho toàn bộ các bảng dữ liệu (Model) của SQLAlchemy 2.0."""
 
 
 engine: AsyncEngine = create_async_engine(
@@ -32,10 +32,10 @@ async_session_factory = async_sessionmaker(
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
-    """FastAPI dependency providing an AsyncSession per request.
+    """Hàm tự động mở phiên làm việc với Database (AsyncSession) cho mỗi request API.
 
-    Transaction commit/rollback is controlled explicitly by Services so that
-    WebSocket events are only broadcast AFTER commit succeeds (After-Commit rule).
+    Việc commit (lưu hẳn) hoặc rollback (hoàn tác) do tầng Service chủ động gọi
+    để đảm bảo chỉ bắn WebSocket SAU KHI dữ liệu đã lưu xong vào PostgreSQL.
     """
     async with async_session_factory() as session:
         try:

@@ -14,7 +14,7 @@ import AnalyticsPage from '@/features/analytics/AnalyticsPage';
 import SettingsPage from '@/features/settings/SettingsPage';
 
 /**
- * Route mapping matching Detailed Design Section 6.2 (SCR-01 .. SCR-11).
+ * Bản đồ đường dẫn các màn hình khớp Thiết kế chi tiết Mục 6.2 (SCR-01 .. SCR-11).
  */
 export const router = createBrowserRouter([
   { path: '/', element: <LandingPage /> },

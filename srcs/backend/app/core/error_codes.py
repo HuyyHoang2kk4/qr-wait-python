@@ -2,7 +2,7 @@ from enum import Enum
 
 
 class ErrorCode(str, Enum):
-    """Standardized application error codes matching SRS Section 13.2 & Detailed Design 3.1."""
+    """Danh mục mã lỗi chuẩn của hệ thống (khớp SRS Mục 13.2 & Thiết kế chi tiết Mục 3.1)."""
 
     # 400 Bad Request
     ERR_NAME_REQUIRED = "ERR_NAME_REQUIRED"

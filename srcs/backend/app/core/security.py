@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Callable, List
+from typing import Callable
 from uuid import UUID
 
 from fastapi import Depends, Header
@@ -13,7 +13,7 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 @dataclass(frozen=True)
 class AuthenticatedUser:
-    """Claims extracted from verified JWT access token."""
+    """Thông tin 'thẻ nhân viên' giải mã từ JWT Access Token sau khi đăng nhập."""
 
     user_id: UUID
     organization_id: UUID | None
@@ -22,84 +22,87 @@ class AuthenticatedUser:
 
 
 def hash_password(plain_password: str) -> str:
-    """Hash plain password using bcrypt (cost factor 10).
+    """Mã hóa mật khẩu gốc thành chuỗi băm bcrypt (độ khó 10) trước khi lưu Database.
 
-    TODO:
-    1. Validate password complexity if not already checked by Pydantic.
-    2. Return bcrypt.hashpw(plain_password.encode('utf-8'), bcrypt.gensalt(rounds=10)).decode('utf-8').
+    CẦN LÀM:
+    1. Thêm `import bcrypt` ở đầu file.
+    2. Mã hóa bằng lệnh:
+       hashed = bcrypt.hashpw(plain_password.encode("utf-8"), bcrypt.gensalt(rounds=10))
+       return hashed.decode("utf-8")
     """
-    raise NotImplementedError("TODO: Implement bcrypt password hashing")
+    raise NotImplementedError("CHƯA CODE: Cần cài đặt hàm mã hóa mật khẩu hash_password")
 
 
 def verify_password(plain_password: str, password_hash: str) -> bool:
-    """Verify plain password against stored bcrypt hash.
+    """Kiểm tra mật khẩu người dùng vừa gõ có khớp với chuỗi mã hóa trong Database không.
 
-    TODO:
-    1. Return bcrypt.checkpw(plain_password.encode('utf-8'), password_hash.encode('utf-8')).
+    CẦN LÀM:
+    1. Trả về kết quả của:
+       bcrypt.checkpw(plain_password.encode("utf-8"), password_hash.encode("utf-8"))
     """
-    raise NotImplementedError("TODO: Implement bcrypt password verification")
+    raise NotImplementedError("CHƯA CODE: Cần cài đặt hàm kiểm tra mật khẩu verify_password")
 
 
 def create_access_token(user_id: UUID, organization_id: UUID | None, role: str) -> str:
-    """Generate signed JWT access token (TTL = settings.JWT_ACCESS_EXPIRES_MINUTES).
+    """Tạo thẻ đăng nhập JWT Access Token (hạn dùng lấy từ settings.JWT_ACCESS_EXPIRES_MINUTES).
 
-    TODO:
-    1. Build payload with sub=str(user_id), org_id, role, iat, exp.
-    2. Sign with PyJWT (jwt.encode) using settings.JWT_SECRET and settings.JWT_ALGORITHM.
+    CẦN LÀM:
+    1. Tạo dictionary payload chứa: sub=str(user_id), org_id, role, iat (giờ tạo), exp (giờ hết hạn).
+    2. Dùng thư viện PyJWT (`jwt.encode`) ký bằng `settings.JWT_SECRET` và thuật toán `settings.JWT_ALGORITHM`.
     """
-    raise NotImplementedError("TODO: Implement JWT access token creation")
+    raise NotImplementedError("CHƯA CODE: Cần cài đặt hàm tạo Access Token")
 
 
 def create_refresh_token_raw() -> tuple[str, str]:
-    """Generate opaque refresh token pair: (raw_token, sha256_token_hash).
+    """Tạo cặp Refresh Token để gia hạn đăng nhập: (chuỗi_gửi_client, chuỗi_hash_lưu_DB).
 
-    TODO:
-    1. Generate secrets.token_urlsafe(48) as raw_token.
-    2. Hash with hashlib.sha256 for safe persistence in refresh_tokens table.
+    CẦN LÀM:
+    1. Tạo chuỗi ngẫu nhiên bằng `secrets.token_urlsafe(48)` làm chuỗi gốc gửi về trình duyệt.
+    2. Băm chuỗi đó bằng `hashlib.sha256(...).hexdigest()` để lưu an toàn vào bảng `refresh_tokens`.
     """
-    raise NotImplementedError("TODO: Implement refresh token generation")
+    raise NotImplementedError("CHƯA CODE: Cần cài đặt hàm tạo Refresh Token")
 
 
 async def verify_google_id_token(id_token_str: str) -> dict:
-    """Verify Google OAuth2 ID Token via google-auth library.
+    """Xác thực mã đăng nhập Google (Google OAuth2 ID Token) với máy chủ Google.
 
-    TODO:
-    1. Call google.oauth2.id_token.verify_oauth2_token(..., settings.GOOGLE_CLIENT_ID).
-    2. Verify 'email_verified' is True; otherwise raise ERR_INVALID_CREDENTIALS.
-    3. Return decoded claims ('email', 'name', 'sub').
+    CẦN LÀM:
+    1. Gọi `google.oauth2.id_token.verify_oauth2_token(...)` kèm `settings.GOOGLE_CLIENT_ID`.
+    2. Kiểm tra `email_verified == True`; nếu sai ném lỗi 401 ERR_INVALID_CREDENTIALS.
+    3. Trả về thông tin đã giải mã gồm ('email', 'name', 'sub').
     """
-    raise NotImplementedError("TODO: Implement Google ID Token verification")
+    raise NotImplementedError("CHƯA CODE: Cần cài đặt hàm xác thực Google ID Token")
 
 
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: AsyncSession = Depends(get_db),
 ) -> AuthenticatedUser:
-    """FastAPI dependency validating Bearer JWT and checking jwt_blacklist + user.is_active.
+    """Người gác cổng: kiểm tra Bearer JWT, danh sách bị khóa (jwt_blacklist) và trạng thái tài khoản.
 
-    TODO:
-    1. If credentials missing -> raise 401 ERR_INVALID_CREDENTIALS.
-    2. Decode JWT with PyJWT; catch ExpiredSignatureError / InvalidTokenError -> 401.
-    3. Check cache.jwt_blacklist: if user_id is blacklisted and token iat <= revoked_after -> 401.
-    4. Optionally verify user.is_active in DB -> if False raise 403 ERR_ACCOUNT_DISABLED.
-    5. Return AuthenticatedUser dataclass.
+    CẦN LÀM:
+    1. Nếu không có thẻ (credentials is None) -> ném lỗi 401 ERR_INVALID_CREDENTIALS.
+    2. Giải mã JWT bằng PyJWT; nếu hết hạn hoặc sai chữ ký -> ném lỗi 401 ERR_INVALID_CREDENTIALS.
+    3. Kiểm tra `cache.jwt_blacklist`: nếu user_id đang bị khóa và giờ cấp thẻ <= giờ khóa -> ném lỗi 401.
+    4. Kiểm tra `user.is_active` trong Database -> nếu False ném lỗi 403 ERR_ACCOUNT_DISABLED.
+    5. Trả về đối tượng `AuthenticatedUser`.
     """
-    raise NotImplementedError("TODO: Implement JWT authentication dependency")
+    raise NotImplementedError("CHƯA CODE: Cần cài đặt hàm xác thực người dùng get_current_user")
 
 
 def require_roles(*allowed_roles: str) -> Callable[..., AuthenticatedUser]:
-    """Role-based access control dependency factory (OWNER, MANAGER, STAFF, SUPER_ADMIN).
+    """Kiểm tra chức vụ được phép gọi API (OWNER, MANAGER, STAFF, SUPER_ADMIN).
 
-    TODO:
-    1. Depend on get_current_user.
-    2. If current_user.role not in allowed_roles -> raise 403 ERR_FORBIDDEN.
-    3. Return current_user.
+    CẦN LÀM:
+    1. Nhận `current_user` từ hàm `get_current_user`.
+    2. Nếu `current_user.role` không nằm trong `allowed_roles` -> ném lỗi 403 ERR_FORBIDDEN.
+    3. Trả về `current_user`.
     """
 
     async def _role_checker(
         current_user: AuthenticatedUser = Depends(get_current_user),
     ) -> AuthenticatedUser:
-        raise NotImplementedError(f"TODO: Enforce roles {allowed_roles}")
+        raise NotImplementedError(f"CHƯA CODE: Cần kiểm tra quyền {allowed_roles}")
 
     return _role_checker
 
@@ -109,18 +112,19 @@ async def verify_branch_access(
     current_user: AuthenticatedUser,
     db: AsyncSession,
 ) -> None:
-    """Verify tenant isolation and branch assignment (FR-003).
+    """Kiểm tra nhân viên/quản lý có thuộc đúng công ty và đúng chi nhánh được phân công không (FR-003).
 
-    TODO:
-    1. Load branch and confirm branch.organization_id == current_user.organization_id.
-    2. If role in ('MANAGER', 'STAFF'), confirm (current_user.user_id, branch_id) exists in user_branches.
-    3. Raise 403 ERR_FORBIDDEN or 404 ERR_RESOURCE_NOT_FOUND on mismatch.
+    CẦN LÀM:
+    1. Tìm chi nhánh theo `branch_id` (nếu không thấy -> 404 ERR_RESOURCE_NOT_FOUND).
+    2. Kiểm tra `branch.organization_id == current_user.organization_id` (khác công ty -> 403 ERR_FORBIDDEN).
+    3. Nếu role là 'MANAGER' hoặc 'STAFF', kiểm tra cặp (user_id, branch_id) có trong bảng `user_branches` không.
+    4. Nếu không khớp -> ném lỗi 403 ERR_FORBIDDEN.
     """
-    raise NotImplementedError("TODO: Implement branch access check")
+    raise NotImplementedError("CHƯA CODE: Cần cài đặt kiểm tra quyền truy cập chi nhánh")
 
 
 def extract_device_token(
     x_device_token: str | None = Header(default=None, alias="X-Device-Token"),
 ) -> str | None:
-    """Extract optional X-Device-Token header for public Zero-PII customer endpoints."""
+    """Lấy mã định danh thiết bị (X-Device-Token) từ header để nhận biết khách hàng không cần đăng nhập."""
     return x_device_token

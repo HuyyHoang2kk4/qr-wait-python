@@ -21,7 +21,7 @@ from app.modules.ticket.staff_router import router as staff_ticket_router
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    """Manage startup/shutdown of APScheduler (15s No-Show cron) and AsyncEngine pool."""
+    """Vòng đời ứng dụng: bật bộ đếm giờ No-Show 15s khi khởi động, đóng kết nối DB khi tắt server."""
     start_noshow_scheduler()
     try:
         yield
@@ -52,7 +52,7 @@ def create_app() -> FastAPI:
 
     register_exception_handlers(app)
 
-    # Register modular routers (M1 - M10; M11 Open API/Webhooks deferred per scope)
+    # Gắn đường dẫn API của các module M1 - M10 (tạm dừng M11 Open API & Webhooks theo phạm vi)
     app.include_router(auth_router)
     app.include_router(users_router)
     app.include_router(org_router)
@@ -67,11 +67,12 @@ def create_app() -> FastAPI:
 
     @app.get("/health", tags=["Health"])
     async def health_check() -> dict[str, str]:
+        """Kiểm tra server đang sống."""
         return {"status": "ok"}
 
     @app.websocket("/ws-qrwait")
     async def websocket_endpoint(websocket: WebSocket) -> None:
-        """Native WebSocket JSON Pub/Sub endpoint (/ws-qrwait)."""
+        """Cổng WebSocket thời gian thực (/ws-qrwait) nhận lệnh đăng ký kênh dạng JSON."""
         await ws_manager.connect(websocket)
         try:
             while True:

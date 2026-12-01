@@ -12,7 +12,7 @@ def to_camel(string: str) -> str:
 
 
 class CamelModel(BaseModel):
-    """Base Pydantic v2 schema automatically serializing snake_case fields to camelCase JSON."""
+    """Lớp khuôn mẫu dữ liệu chuẩn: tự động đổi tên biến snake_case (Python) sang camelCase (JSON)."""
 
     model_config = ConfigDict(
         alias_generator=to_camel,
@@ -22,7 +22,7 @@ class CamelModel(BaseModel):
 
 
 class ApiResponse(CamelModel, Generic[T]):
-    """Standardized success response wrapper matching Detailed Design Section 3.1."""
+    """Vỏ bọc JSON chuẩn cho mọi API trả về thành công (Thiết kế chi tiết Mục 3.1)."""
 
     success: bool = True
     data: T
@@ -30,7 +30,7 @@ class ApiResponse(CamelModel, Generic[T]):
 
 
 class ApiErrorResponse(CamelModel):
-    """Standardized error response matching SRS Section 13.2."""
+    """Vỏ bọc JSON chuẩn cho mọi API trả về lỗi (SRS Mục 13.2)."""
 
     success: bool = False
     error_code: str

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
 /**
- * 2-minute visual call timer hook for SCR-05 Staff Panel (BRL-011).
- * NEVER blocks Staff buttons (No-Show / Call Next remain enabled at all times).
+ * Bộ đếm thời gian 2 phút khi gọi khách cho màn hình Nhân viên SCR-05 (BRL-011).
+ * Lưu ý: Chỉ mang tính chỉ báo trực quan, KHÔNG BAO GIỜ khóa nút Vắng mặt hay Gọi tiếp theo.
  */
 export function useCallTimer(calledAtIso: string | null) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);

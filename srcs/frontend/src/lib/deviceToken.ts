@@ -1,7 +1,7 @@
 const DEVICE_TOKEN_KEY = 'qrwait_device_token';
 
 /**
- * Retrieve or generate persistent anonymous UUID v4 device_token in localStorage (Zero-PII NFR-006, BRL-009).
+ * Lấy hoặc tự tạo mã UUID v4 ngẫu nhiên cho trình duyệt khách hàng lưu trong localStorage (Zero-PII NFR-006, BRL-009).
  */
 export function getOrCreateDeviceToken(): string {
   let token = localStorage.getItem(DEVICE_TOKEN_KEY);

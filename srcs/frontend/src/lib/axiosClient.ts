@@ -20,8 +20,8 @@ export const axiosClient = axios.create({
 });
 
 /**
- * TODO: Attach Bearer accessToken from storage & implement single-flight 401 refresh
- * calling POST /api/v1/auth/refresh (Detailed Design Section 3.2).
+ * CẦN LÀM: Tự động gắn thẻ Bearer accessToken vào mọi request & tự gọi lại
+ * POST /api/v1/auth/refresh khi gặp lỗi 401 hết hạn token (Thiết kế chi tiết Mục 3.2).
  */
 axiosClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const token = localStorage.getItem('qrwait_access_token');
@@ -34,7 +34,7 @@ axiosClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 axiosClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError<ApiErrorResponse>) => {
-    // TODO: If status === 401 and not /auth/refresh, perform single-flight refresh token flow.
+    // CẦN LÀM: Nếu status === 401 và không phải API /auth/refresh, tự động gọi refresh token.
     return Promise.reject(error);
   }
 );

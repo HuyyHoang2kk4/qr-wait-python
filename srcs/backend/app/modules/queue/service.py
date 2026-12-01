@@ -18,13 +18,13 @@ from app.modules.queue.schemas import (
 
 
 class QueueService:
-    """Business logic for Module M3 (Queue, Session & Counter)."""
+    """Xử lý nghiệp vụ Module M3 (Hàng chờ, Phiên reset số & Quầy phục vụ)."""
 
     async def list_queues(
         self, db: AsyncSession, actor: AuthenticatedUser, branch_id: UUID
     ) -> List[QueueDto]:
-        """TODO: Verify branch access and return QueueDto list with live waiting_count."""
-        raise NotImplementedError("TODO: Implement list_queues")
+        """Kiểm tra quyền chi nhánh và trả về danh sách hàng chờ kèm số người đang đợi."""
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm lấy danh sách hàng chờ")
 
     async def create_queue(
         self,
@@ -33,16 +33,16 @@ class QueueService:
         branch_id: UUID,
         req: CreateQueueRequest,
     ) -> QueueDto:
-        """Create Queue + initial QueueSession #1 + permanent qr_token (FR-008, BRL-003, BRL-005).
+        """Tạo hàng chờ mới + Phiên #1 + mã qr_token cố định ban đầu (FR-008, BRL-003, BRL-005).
 
-        TODO:
-        1. Verify branch access and max_party_size >= min_party_size (else ERR_INVALID_INPUT).
-        2. Check prefix uniqueness in branch -> else 409 ERR_DUPLICATE_RESOURCE.
-        3. Generate qr_token = generate_secure_token(32).
-        4. Insert Queue + initial QueueSession(session_number=1, status='ACTIVE').
-        5. Commit and return QueueDto.
+        CẦN LÀM:
+        1. Kiểm tra quyền chi nhánh và `max_party_size >= min_party_size` (sai -> 400 ERR_INVALID_INPUT).
+        2. Kiểm tra tiền tố (`prefix`) không trùng trong cùng chi nhánh (trùng -> 409 ERR_DUPLICATE_RESOURCE).
+        3. Sinh `qr_token = generate_secure_token(32)`.
+        4. Lưu `Queue` mới + `QueueSession(session_number=1, status='ACTIVE')`.
+        5. Gọi `await db.commit()` và trả về `QueueDto`.
         """
-        raise NotImplementedError("TODO: Implement create_queue")
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm tạo hàng chờ")
 
     async def update_queue(
         self,
@@ -51,8 +51,8 @@ class QueueService:
         queue_id: UUID,
         req: UpdateQueueRequest,
     ) -> QueueDto:
-        """TODO: Validate party size bounds, update queue config, commit & return QueueDto."""
-        raise NotImplementedError("TODO: Implement update_queue")
+        """Kiểm tra giới hạn số người (min/max), cập nhật cấu hình hàng chờ, commit và trả kết quả."""
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm sửa hàng chờ")
 
     async def update_queue_status(
         self,
@@ -61,14 +61,14 @@ class QueueService:
         queue_id: UUID,
         req: UpdateQueueStatusRequest,
     ) -> QueueDto:
-        """Update queue OPEN / PAUSED / CLOSED status (FR-009).
+        """Đổi trạng thái hàng chờ OPEN (Mở) / PAUSED (Tạm dừng) / CLOSED (Đóng) (FR-009).
 
-        TODO:
-        1. Load queue and verify branch access.
-        2. Update status and commit.
-        3. AFTER COMMIT: Broadcast QUEUE_STATUS_CHANGED to /topic/queue/{queueId} and /topic/staff/{branchId}.
+        CẦN LÀM:
+        1. Tìm hàng chờ và kiểm tra quyền truy cập chi nhánh.
+        2. Cập nhật `status` và `await db.commit()`.
+        3. SAU KHI COMMIT: Bắn sự kiện `QUEUE_STATUS_CHANGED` tới `/topic/queue/{queueId}` và `/topic/staff/{branchId}`.
         """
-        raise NotImplementedError("TODO: Implement update_queue_status")
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm đổi trạng thái hàng chờ")
 
     async def start_new_session(
         self,
@@ -77,30 +77,29 @@ class QueueService:
         queue_id: UUID,
         req: ResetQueueSessionRequest,
     ) -> QueueSessionDto:
-        """Start new QueueSession, reset sequence to 001 & expire pending tickets (FR-010, BRL-010, BRL-003).
+        """Mở phiên hàng chờ mới (reset số thứ tự về 001) và cho hết hạn các vé tồn (FR-010, BRL-010, BRL-003).
 
-        Matches Detailed Design Section 5.5:
-        TODO:
-        1. Lock Queue row with `with_for_update()`.
-        2. Find active QueueSession -> update status='CLOSED', ended_at=now().
-        3. Bulk update all pending tickets in old session (status IN WAITING/CALLED/SERVING/NO_SHOW)
-           to status='EXPIRED' + insert TicketAuditLog rows.
-        4. Create new QueueSession(session_number=old+1, status='ACTIVE', started_at=now()).
-        5. Reset queue.current_sequence = 0 (BRL-010).
-        6. If queue.rotate_qr_on_session is True: generate new queue.qr_token = generate_secure_token(32).
-        7. Commit transaction.
-        8. AFTER COMMIT:
-           - Broadcast TICKET_EXPIRED to /topic/ticket/{ticketId} for expired tickets.
-           - Broadcast QUEUE_SESSION_RESET to /topic/queue/{queueId}.
-           - If QR rotated, broadcast TV_QR_ROTATED to /topic/branch/{branchId}/tv.
+        CẦN LÀM (theo Thiết kế chi tiết Mục 5.5):
+        1. Khóa dòng `Queue` bằng `with_for_update()`.
+        2. Tìm `QueueSession` đang `ACTIVE` -> đổi sang `status='CLOSED'`, `ended_at=now()`.
+        3. Chuyển hàng loạt vé chưa xong trong phiên cũ (`WAITING`, `CALLED`, `SERVING`, `NO_SHOW`)
+           sang `EXPIRED` + ghi bảng lịch sử `TicketAuditLog`.
+        4. Tạo `QueueSession` mới với `session_number = phiên_cũ + 1`, `status='ACTIVE'`.
+        5. Đặt lại `queue.current_sequence = 0` (BRL-010).
+        6. Nếu `queue.rotate_qr_on_session == True`: sinh `queue.qr_token = generate_secure_token(32)` mới.
+        7. Gọi `await db.commit()`.
+        8. SAU KHI COMMIT:
+           - Bắn `TICKET_EXPIRED` tới `/topic/ticket/{ticketId}` cho các vé bị hết hạn.
+           - Bắn `QUEUE_SESSION_RESET` tới `/topic/queue/{queueId}`.
+           - Nếu có đổi QR, bắn `TV_QR_ROTATED` tới `/topic/branch/{branchId}/tv`.
         """
-        raise NotImplementedError("TODO: Implement start_new_session")
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm mở phiên hàng chờ mới")
 
     async def list_counters(
         self, db: AsyncSession, actor: AuthenticatedUser, branch_id: UUID
     ) -> List[CounterDto]:
-        """TODO: Verify branch access and return counters in branch."""
-        raise NotImplementedError("TODO: Implement list_counters")
+        """Kiểm tra quyền chi nhánh và trả về danh sách quầy phục vụ."""
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm lấy danh sách quầy")
 
     async def create_counter(
         self,
@@ -109,8 +108,8 @@ class QueueService:
         branch_id: UUID,
         req: CreateCounterRequest,
     ) -> CounterDto:
-        """TODO: Create physical Counter and CounterQueue links (FR-011)."""
-        raise NotImplementedError("TODO: Implement create_counter")
+        """Tạo quầy phục vụ mới và gắn các hàng chờ mà quầy này xử lý (FR-011)."""
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm tạo quầy")
 
     async def update_counter(
         self,
@@ -119,5 +118,5 @@ class QueueService:
         counter_id: UUID,
         req: UpdateCounterRequest,
     ) -> CounterDto:
-        """TODO: Update counter name, is_active, and queue_ids mapping (FR-011)."""
-        raise NotImplementedError("TODO: Implement update_counter")
+        """Cập nhật tên quầy, trạng thái hoạt động và danh sách hàng chờ phụ trách (FR-011)."""
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm cập nhật quầy")

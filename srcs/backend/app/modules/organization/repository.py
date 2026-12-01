@@ -7,18 +7,18 @@ from app.modules.organization.models import Branch, Organization
 
 
 class OrganizationRepository:
-    """Data access layer for Organization and Branch."""
+    """Tầng truy vấn Database cho Tổ chức (Organization) và Chi nhánh (Branch)."""
 
     async def get_org_by_id(self, db: AsyncSession, org_id: UUID) -> Optional[Organization]:
-        """TODO: SELECT * FROM organizations WHERE id = :org_id."""
-        raise NotImplementedError("TODO: Implement get_org_by_id")
+        """Tìm thông tin tổ chức theo `org_id`."""
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm tìm tổ chức")
 
     async def list_branches(
         self, db: AsyncSession, org_id: UUID, user_id: Optional[UUID] = None
     ) -> List[Branch]:
-        """TODO: List branches for org; if user_id provided (MANAGER/STAFF), join user_branches."""
-        raise NotImplementedError("TODO: Implement list_branches")
+        """Lấy danh sách chi nhánh trong tổ chức (nếu là MANAGER/STAFF thì lọc theo bảng `user_branches`)."""
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm lấy danh sách chi nhánh")
 
     async def get_branch_by_id(self, db: AsyncSession, branch_id: UUID) -> Optional[Branch]:
-        """TODO: SELECT * FROM branches WHERE id = :branch_id."""
-        raise NotImplementedError("TODO: Implement get_branch_by_id")
+        """Tìm 1 chi nhánh theo `branch_id`."""
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm tìm chi nhánh")

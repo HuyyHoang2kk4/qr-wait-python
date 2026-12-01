@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables."""
+    """Cấu hình hệ thống đọc tự động từ file .env hoặc biến môi trường."""
 
     model_config = SettingsConfigDict(
         env_file=".env",

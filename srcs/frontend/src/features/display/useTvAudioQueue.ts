@@ -10,8 +10,8 @@ export interface TvAnnouncementItem {
 }
 
 /**
- * Sequential FIFO Audio Queue for SCR-08 TV Display (Detailed Design Section 5.6).
- * Plays `/sounds/ding-dong.mp3` first, then optional Vietnamese TTS (`vi-VN`) without overlap.
+ * Hàng đợi phát âm thanh tuần tự FIFO cho màn hình TV Display SCR-08 (Thiết kế chi tiết Mục 5.6).
+ * Phát chuông `/sounds/ding-dong.mp3` trước, sau đó đọc loa tiếng Việt (`vi-VN`) lần lượt không bị đè tiếng.
  */
 export function useTvAudioQueue(localTtsSwitch: boolean) {
   const queueRef = useRef<TvAnnouncementItem[]>([]);
@@ -36,7 +36,7 @@ export function useTvAudioQueue(localTtsSwitch: boolean) {
     }
     isPlayingRef.current = true;
 
-    // Step A: Play Ding Dong chime with 1.5s safety timeout
+    // Bước A: Phát chuông Ding Dong (tự qua bước sau tối đa 1.5 giây để tránh kẹt)
     await new Promise<void>((resolve) => {
       const audio = new Audio('/sounds/ding-dong.mp3');
       const timer = window.setTimeout(resolve, 1500);
@@ -54,7 +54,7 @@ export function useTvAudioQueue(localTtsSwitch: boolean) {
       });
     });
 
-    // Step B: Play TTS if both branch & local switch are enabled
+    // Bước B: Đọc giọng nói TTS nếu cả chi nhánh và công tắc trên TV đều đang BẬT
     if (nextItem.ttsEnabled && localTtsSwitch && 'speechSynthesis' in window) {
       await new Promise<void>((resolve) => {
         const spokenNumber = spellOutTicketNumber(nextItem.ticketNumber);

@@ -11,7 +11,7 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 const THEME_STORAGE_KEY = 'qrwait_theme';
 
 /**
- * Unified Light-default ThemeProvider across all screens including SCR-08 TV Display.
+ * Quản lý giao diện Sáng/Tối thống nhất (mặc định Light Mode trên toàn hệ thống, kể cả SCR-08 TV Display).
  */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {

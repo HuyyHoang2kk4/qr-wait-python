@@ -7,7 +7,7 @@ from app.modules.qr.schemas import PosterFormat, PosterPaper, RotateQrResponse
 
 
 class QrPosterService:
-    """Business logic for Module M4 (QR Rotation & 300 DPI Poster Export)."""
+    """Xử lý nghiệp vụ Module M4 (Đổi mã QR chống gian lận & Xuất Poster in 300 DPI)."""
 
     async def rotate_qr_token(
         self,
@@ -15,16 +15,16 @@ class QrPosterService:
         actor: AuthenticatedUser,
         queue_id: UUID,
     ) -> RotateQrResponse:
-        """Manually rotate Queue qr_token without interrupting active tickets (FR-013, BRL-003).
+        """Đổi mã qr_token mới thủ công mà không làm gián đoạn khách đang chờ (FR-013, BRL-003).
 
-        TODO:
-        1. Lock Queue row (`with_for_update()`) and verify branch access.
-        2. Generate new `queue.qr_token = generate_secure_token(32)`.
-        3. Commit DB transaction (old QR token immediately returns 410 ERR_QR_CODE_REVOKED).
-        4. AFTER COMMIT: Broadcast TV_QR_ROTATED to /topic/branch/{branchId}/tv so TV updates QR live.
-        5. Return RotateQrResponse(qr_token=..., qr_url=f"{settings.PUBLIC_BASE_URL}/c/{qr_token}").
+        CẦN LÀM:
+        1. Khóa dòng `Queue` (`with_for_update()`) và kiểm tra quyền chi nhánh.
+        2. Sinh mã mới `queue.qr_token = generate_secure_token(32)`.
+        3. Gọi `await db.commit()` (từ giây này mã QR cũ quét vào sẽ bị báo 410 ERR_QR_CODE_REVOKED).
+        4. SAU KHI COMMIT: Bắn `TV_QR_ROTATED` tới `/topic/branch/{branchId}/tv` để TV tự đổi ảnh QR mới.
+        5. Trả về `RotateQrResponse(qr_token=..., qr_url=f"{settings.PUBLIC_BASE_URL}/c/{qr_token}")`.
         """
-        raise NotImplementedError("TODO: Implement rotate_qr_token")
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm đổi mã QR mới")
 
     async def generate_poster_bytes(
         self,
@@ -35,14 +35,14 @@ class QrPosterService:
         paper: PosterPaper,
         accent_color: str = "#4F46E5",
     ) -> tuple[bytes, str, str]:
-        """Generate 300 DPI QR Poster in PDF (ReportLab) or PNG (qrcode + Pillow) (FR-012).
+        """Tạo file Poster QR chất lượng cao 300 DPI dạng PDF (ReportLab) hoặc PNG (qrcode + Pillow) (FR-012).
 
-        TODO:
-        1. Load Queue, Branch, and Organization; verify branch access.
-        2. Build check-in URL `{settings.PUBLIC_BASE_URL}/c/{queue.qr_token}`.
-        3. Render crisp QR matrix via `qrcode.QRCode(error_correction=ERROR_CORRECT_H)`.
-        4. If fmt == PNG: compose branded poster canvas (A4/A5/DESK at 300 DPI) via Pillow -> bytes.
-        5. If fmt == PDF: compose vector PDF via ReportLab with Organization Logo, Branch Name, Queue Prefix -> bytes.
-        6. Return (content_bytes, media_type, filename).
+        CẦN LÀM:
+        1. Lấy thông tin Queue, Branch, Organization và kiểm tra quyền chi nhánh.
+        2. Tạo link check-in: `{settings.PUBLIC_BASE_URL}/c/{queue.qr_token}`.
+        3. Vẽ mã QR sắc nét bằng `qrcode.QRCode(error_correction=ERROR_CORRECT_H)`.
+        4. Nếu `fmt == PNG`: ghép khung Poster A4/A5/DESK bằng Pillow -> trả về bytes.
+        5. Nếu `fmt == PDF`: vẽ file PDF bằng ReportLab kèm tên quán, tên chi nhánh, mã QR -> trả về bytes.
+        6. Trả về bộ 3 giá trị: `(dữ_liệu_bytes, loại_file_media_type, tên_file)`.
         """
-        raise NotImplementedError("TODO: Implement generate_poster_bytes")
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm xuất poster QR")

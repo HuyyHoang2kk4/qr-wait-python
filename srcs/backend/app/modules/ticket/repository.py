@@ -8,33 +8,31 @@ from app.modules.ticket.models import Ticket
 
 
 class TicketRepository:
-    """Data access layer for Ticket & TicketAuditLog."""
+    """Tầng truy vấn Database cho Vé xếp hàng (Ticket) và Lịch sử chuyển trạng thái (TicketAuditLog)."""
 
     async def find_active_by_device_and_queue(
         self, db: AsyncSession, queue_id: UUID, device_token: str
     ) -> Optional[Ticket]:
-        """Find active ticket for (queue_id, device_token) enforcing BRL-009.
+        """Tìm vé đang hoạt động của thiết bị này trong cùng hàng chờ (chống spam nhiều vé - BRL-009).
 
-        TODO:
-        SELECT * FROM tickets
-        WHERE queue_id = :queue_id
-          AND device_token = :device_token
-          AND status IN ('WAITING', 'CALLED', 'SERVING', 'NO_SHOW')
-        LIMIT 1
+        CẦN LÀM:
+        Viết truy vấn tìm bản ghi thỏa mãn:
+        `queue_id == queue_id`, `device_token == device_token`,
+        và `status IN ('WAITING', 'CALLED', 'SERVING', 'NO_SHOW')`, giới hạn 1 dòng (`limit(1)`).
         """
-        raise NotImplementedError("TODO: Implement find_active_by_device_and_queue")
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm tìm vé active theo thiết bị")
 
     async def get_ticket_by_id(self, db: AsyncSession, ticket_id: UUID) -> Optional[Ticket]:
-        """TODO: SELECT * FROM tickets WHERE id = :ticket_id."""
-        raise NotImplementedError("TODO: Implement get_ticket_by_id")
+        """Tìm 1 vé theo `ticket_id`."""
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm tìm vé theo ID")
 
     async def lock_next_waiting_ticket(
         self, db: AsyncSession, queue_id: UUID, session_id: UUID
     ) -> Optional[Ticket]:
-        """Fetch and lock next FIFO waiting ticket using PostgreSQL SKIP LOCKED (BRL-001, BRL-008).
+        """Lấy và khóa vé đang chờ tiếp theo theo thứ tự FIFO (dùng PostgreSQL SKIP LOCKED để 2 quầy không gọi trùng - BRL-001, BRL-008).
 
-        TODO:
-        Execute SQLAlchemy 2.0 statement:
+        CẦN LÀM:
+        Chạy câu truy vấn SQLAlchemy 2.0:
             stmt = (
                 select(Ticket)
                 .where(
@@ -43,22 +41,22 @@ class TicketRepository:
                     Ticket.status == TicketStatus.WAITING.value,
                 )
                 .order_by(
-                    Ticket.is_restored.desc(),
-                    Ticket.sequence_number.asc(),
+                    Ticket.is_restored.desc(),     # Vé được phục hồi từ No-Show ưu tiên lên đầu
+                    Ticket.sequence_number.asc(),  # Xếp theo số thứ tự tăng dần
                     Ticket.created_at.asc(),
                 )
                 .limit(1)
-                .with_for_update(skip_locked=True)
+                .with_for_update(skip_locked=True) # Bỏ qua dòng đang bị quầy khác khóa
             )
         """
-        raise NotImplementedError("TODO: Implement lock_next_waiting_ticket")
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm khóa và lấy vé tiếp theo")
 
     async def lock_expired_noshow_batch(
         self, db: AsyncSession, now: datetime, limit: int = 100
     ) -> List[Ticket]:
-        """Fetch up to `limit` NO_SHOW tickets past 15-min grace period with SKIP LOCKED (FR-033).
+        """Lấy tối đa `limit` vé NO_SHOW đã quá hạn 15 phút để job ngầm tự hủy (FR-033).
 
-        TODO:
+        CẦN LÀM:
             stmt = (
                 select(Ticket)
                 .where(
@@ -69,8 +67,8 @@ class TicketRepository:
                 .with_for_update(skip_locked=True)
             )
         """
-        raise NotImplementedError("TODO: Implement lock_expired_noshow_batch")
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm lấy danh sách vé No-Show quá hạn")
 
     async def count_ahead_waiting(self, db: AsyncSession, ticket: Ticket) -> int:
-        """Count WAITING tickets ahead of `ticket` in the same active session (BRL-004)."""
-        raise NotImplementedError("TODO: Implement count_ahead_waiting")
+        """Đếm số nhóm khách đang `WAITING` đứng phía trước vé `ticket` trong cùng phiên (BRL-004)."""
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm đếm số khách chờ phía trước")

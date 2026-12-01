@@ -8,10 +8,7 @@ _HTML_TAG_RE = re.compile(r"<[^>]+>")
 
 
 def haversine_meters(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Calculate great-circle distance in meters using the Haversine formula (BRL-002).
-
-    Formula: d = 2R * arcsin(sqrt(sin^2(dphi/2) + cos(phi1)*cos(phi2)*sin^2(dlambda/2)))
-    """
+    """Tính khoảng cách đường chim bay (đơn vị mét) giữa 2 tọa độ GPS bằng công thức Haversine (BRL-002)."""
     phi1, phi2 = math.radians(lat1), math.radians(lat2)
     d_phi = math.radians(lat2 - lat1)
     d_lambda = math.radians(lon2 - lon1)
@@ -24,11 +21,11 @@ def haversine_meters(lat1: float, lon1: float, lat2: float, lon2: float) -> floa
 
 
 def generate_secure_token(nbytes: int = 32) -> str:
-    """Generate URL-safe cryptographic token (up to 64 chars) for qr_token & screen_token."""
+    """Sinh chuỗi token ngẫu nhiên bảo mật (tối đa 64 ký tự) dùng cho qr_token và screen_token."""
     return secrets.token_urlsafe(nbytes)[:64]
 
 
 def sanitize_display_name(raw_name: str) -> str:
-    """Trim whitespace and strip HTML tags/entities to prevent stored XSS (Zero-PII NFR-006)."""
+    """Cắt khoảng trắng thừa và loại bỏ thẻ HTML để chống tấn công XSS (Zero-PII NFR-006)."""
     cleaned = _HTML_TAG_RE.sub("", raw_name or "").strip()
     return html.escape(cleaned, quote=False)

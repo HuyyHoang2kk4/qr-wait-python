@@ -7,15 +7,24 @@ from app.modules.iam.models import RefreshToken, User
 
 
 class IamRepository:
-    """Data access layer for User, UserBranch, and RefreshToken."""
+    """Tầng truy vấn Database cho Tài khoản (User), Phân công Chi nhánh (UserBranch) và RefreshToken."""
 
     async def get_user_by_email(self, db: AsyncSession, email: str) -> Optional[User]:
-        """TODO: SELECT * FROM users WHERE LOWER(email) = LOWER(:email)."""
-        raise NotImplementedError("TODO: Implement get_user_by_email")
+        """Tìm 1 tài khoản theo email (không phân biệt chữ hoa/thường).
+
+        CẦN LÀM:
+        1. Viết câu truy vấn: `select(User).where(func.lower(User.email) == email.lower())`
+        2. Chạy `result = await db.execute(stmt)` và trả về `result.scalar_one_or_none()`.
+        """
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm tìm user theo email")
 
     async def get_user_by_id(self, db: AsyncSession, user_id: UUID) -> Optional[User]:
-        """TODO: SELECT * FROM users WHERE id = :user_id."""
-        raise NotImplementedError("TODO: Implement get_user_by_id")
+        """Tìm 1 tài khoản theo `user_id`.
+
+        CẦN LÀM:
+        1. Chạy `select(User).where(User.id == user_id)` và trả về `scalar_one_or_none()`.
+        """
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm tìm user theo ID")
 
     async def list_users_by_org(
         self,
@@ -23,15 +32,15 @@ class IamRepository:
         organization_id: UUID,
         branch_id: Optional[UUID] = None,
     ) -> List[User]:
-        """TODO: Query users by organization_id, optionally filtered by user_branches.branch_id."""
-        raise NotImplementedError("TODO: Implement list_users_by_org")
+        """Lấy danh sách nhân sự thuộc công ty; nếu có `branch_id` thì lọc thêm theo bảng `user_branches`."""
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm lấy danh sách nhân sự")
 
     async def get_refresh_token_by_hash(
         self, db: AsyncSession, token_hash: str
     ) -> Optional[RefreshToken]:
-        """TODO: SELECT * FROM refresh_tokens WHERE token_hash = :token_hash."""
-        raise NotImplementedError("TODO: Implement get_refresh_token_by_hash")
+        """Tìm bản ghi Refresh Token trong DB theo mã băm SHA-256."""
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm tìm refresh token")
 
     async def revoke_all_user_refresh_tokens(self, db: AsyncSession, user_id: UUID) -> None:
-        """TODO: DELETE FROM refresh_tokens WHERE user_id = :user_id (FR-004)."""
-        raise NotImplementedError("TODO: Implement revoke_all_user_refresh_tokens")
+        """Xóa sạch toàn bộ Refresh Token của nhân viên để đá văng phiên đăng nhập khi khóa tài khoản (FR-004)."""
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm thu hồi toàn bộ refresh token")

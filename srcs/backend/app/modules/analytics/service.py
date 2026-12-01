@@ -9,7 +9,7 @@ from app.modules.analytics.schemas import AnalyticsOverviewDto
 
 
 class AnalyticsService:
-    """Business logic for Module M10 (KPI Analytics Overview)."""
+    """Xử lý nghiệp vụ Module M10 (Thống kê KPI vận hành)."""
 
     async def get_overview(
         self,
@@ -20,17 +20,16 @@ class AnalyticsService:
         from_date: date,
         to_date: date,
     ) -> AnalyticsOverviewDto:
-        """Compute branch/queue KPIs, hourly bar chart, status donut & staff ranking (FR-039).
+        """Tính các chỉ số KPI, biểu đồ cột theo giờ, biểu đồ tròn trạng thái & xếp hạng nhân viên (FR-039).
 
-        Matches Detailed Design Section 5.7:
-        TODO:
-        1. Validate `(to_date - from_date).days <= 90` (else 400 ERR_INVALID_INPUT).
-        2. Enforce branch/org access for actor (OWNER/MANAGER).
-        3. Execute PostgreSQL native aggregation:
-           - `DATE_TRUNC('hour', created_at AT TIME ZONE org.timezone)`
-           - `avgWaitMinutes = AVG(EXTRACT(EPOCH FROM (called_at - created_at))) / 60.0`
-           - `avgServiceMinutes = AVG(EXTRACT(EPOCH FROM (completed_at - serving_at))) / 60.0`
-           - `noshowRate = COUNT(*) FILTER (WHERE cancellation_reason = 'NO_SHOW_TIMEOUT_15MIN') * 100.0 / NULLIF(COUNT(*), 0)`
-        4. Return AnalyticsOverviewDto.
+        CẦN LÀM (theo Thiết kế chi tiết Mục 5.7):
+        1. Kiểm tra khoảng ngày `(to_date - from_date).days <= 90` (quá 90 ngày -> 400 ERR_INVALID_INPUT).
+        2. Kiểm tra quyền truy cập chi nhánh/tổ chức (OWNER/MANAGER).
+        3. Chạy câu lệnh tổng hợp trực tiếp trên PostgreSQL:
+           - Nhóm theo giờ: `DATE_TRUNC('hour', created_at AT TIME ZONE org.timezone)`
+           - Thời gian chờ TB: `AVG(EXTRACT(EPOCH FROM (called_at - created_at))) / 60.0`
+           - Thời gian phục vụ TB: `AVG(EXTRACT(EPOCH FROM (completed_at - serving_at))) / 60.0`
+           - Tỷ lệ vắng mặt: `COUNT(*) FILTER (WHERE cancellation_reason = 'NO_SHOW_TIMEOUT_15MIN') * 100.0 / NULLIF(COUNT(*), 0)`
+        4. Trả về `AnalyticsOverviewDto`.
         """
-        raise NotImplementedError("TODO: Implement get_overview")
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm thống kê Analytics")

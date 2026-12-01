@@ -1,8 +1,8 @@
 export type WsEventHandler = (payload: Record<string, unknown>) => void;
 
 /**
- * Native WebSocket JSON Pub/Sub client connecting to `/ws-qrwait`
- * with 3-second auto-reconnect (NFR-005).
+ * Bộ kết nối WebSocket thuần (JSON Pub/Sub) tới `/ws-qrwait`,
+ * tự động kết nối lại sau mỗi 3 giây nếu rớt mạng (NFR-005).
  */
 export class QrWaitWsClient {
   private socket: WebSocket | null = null;

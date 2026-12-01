@@ -1,5 +1,5 @@
 /**
- * Format seconds into MM:SS countdown/elapsed string (e.g., 02:00, 15:00).
+ * Định dạng số giây thành chuỗi MM:SS để đếm giờ (ví dụ: 02:00, 15:00).
  */
 export function formatMmSs(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
@@ -9,7 +9,7 @@ export function formatMmSs(totalSeconds: number): string {
 }
 
 /**
- * Spell out ticket number for Vietnamese TTS (e.g., "#A-025" -> "A 0 2 5").
+ * Tách từng ký tự số vé để giọng đọc TTS tiếng Việt đọc rõ từng chữ số (ví dụ: "#A-025" -> "A 0 2 5").
  */
 export function spellOutTicketNumber(ticketNumber: string): string {
   return ticketNumber

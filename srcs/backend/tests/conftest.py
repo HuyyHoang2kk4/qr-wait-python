@@ -6,9 +6,9 @@ from app.main import app
 
 @pytest.fixture
 async def async_client() -> AsyncClient:
-    """Async HTTPX test client against FastAPI ASGI app.
+    """Client giả lập gọi API bất đồng bộ để chạy test không cần bật server thật.
 
-    TODO: Wire PostgreSQL Testcontainer / test database session override for integration tests.
+    CẦN LÀM: Sau này gắn thêm override Database test (PostgreSQL test hoặc Testcontainer).
     """
     async with AsyncClient(
         transport=ASGITransport(app=app),

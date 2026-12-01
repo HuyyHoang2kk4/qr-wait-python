@@ -1,6 +1,6 @@
 /**
- * TicketBadge: Enforce `whitespace-nowrap tabular-nums` so ticket codes like `#A-025`
- * never wrap across lines (Detailed Design Section 3.2).
+ * TicketBadge: Bắt buộc gắn `whitespace-nowrap tabular-nums` để mã vé (như `#A-025`)
+ * không bao giờ bị xuống dòng giữa chữ và số (Thiết kế chi tiết Mục 3.2).
  */
 export function TicketBadge({ ticketNumber }: { ticketNumber: string }) {
   return (

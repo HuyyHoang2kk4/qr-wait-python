@@ -23,7 +23,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
 
   const logout = () => {
-    // TODO: Call POST /api/v1/auth/logout with refreshToken & clear storage.
+    // CẦN LÀM: Gọi API POST /api/v1/auth/logout kèm refreshToken rồi xóa bộ nhớ tạm.
     localStorage.removeItem('qrwait_access_token');
     localStorage.removeItem('qrwait_refresh_token');
     setUser(null);

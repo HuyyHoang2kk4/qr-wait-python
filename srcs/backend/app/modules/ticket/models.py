@@ -101,7 +101,7 @@ class Ticket(Base):
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     cancellation_reason: Mapped[str | None] = mapped_column(String(50), nullable=True)
 
-    # SQLAlchemy 2.0 Optimistic Locking (BRL-008) - raises StaleDataError -> 409 ERR_CONCURRENT_CONFLICT
+    # Khóa chống xung đột của SQLAlchemy 2.0 (BRL-008): nếu version không khớp sẽ ném StaleDataError -> trả lỗi 409 ERR_CONCURRENT_CONFLICT
     __mapper_args__ = {"version_id_col": version}
 
 

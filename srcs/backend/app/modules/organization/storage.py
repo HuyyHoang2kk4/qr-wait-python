@@ -2,9 +2,9 @@ from uuid import UUID
 
 
 class CloudStorageService:
-    """Cloud Object Storage adapter (Supabase Storage / Cloudinary) for Organization Logos.
+    """Dịch vụ đẩy ảnh Logo lên Cloud Object Storage (Supabase Storage / Cloudinary).
 
-    Never writes uploaded images to container local disk to survive re-deploys.
+    Không lưu ảnh vào ổ đĩa cục bộ của container Backend để tránh mất ảnh khi deploy lại.
     """
 
     async def upload_logo(
@@ -14,12 +14,12 @@ class CloudStorageService:
         content_type: str,
         data: bytes,
     ) -> str:
-        """Upload logo image (<= 2MB, PNG/JPG/WEBP) and return public CDN URL.
+        """Tải ảnh logo (tối đa 2MB, PNG/JPG/WEBP) lên Cloud và trả về đường dẫn ảnh công khai.
 
-        TODO:
-        1. Validate content_type in ('image/png', 'image/jpeg', 'image/webp') and len(data) <= 2 * 1024 * 1024.
-        2. Upload via httpx async client to Supabase Storage bucket `settings.SUPABASE_LOGO_BUCKET`
-           or Cloudinary API depending on `settings.STORAGE_PROVIDER`.
-        3. Return public URL string.
+        CẦN LÀM:
+        1. Kiểm tra `content_type` thuộc ('image/png', 'image/jpeg', 'image/webp') và `len(data) <= 2 * 1024 * 1024`.
+        2. Dùng `httpx.AsyncClient` gửi file lên Supabase Storage (`settings.SUPABASE_LOGO_BUCKET`)
+           hoặc Cloudinary tùy theo `settings.STORAGE_PROVIDER`.
+        3. Trả về chuỗi URL công khai của ảnh.
         """
-        raise NotImplementedError("TODO: Implement cloud logo upload")
+        raise NotImplementedError("CHƯA CODE: Cần viết hàm upload logo lên Cloud")

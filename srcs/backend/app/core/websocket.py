@@ -6,13 +6,13 @@ from fastapi import WebSocket
 
 
 class ConnectionManager:
-    """In-memory Native WebSocket Pub/Sub manager for /ws-qrwait.
+    """Bộ quản lý kết nối WebSocket thời gian thực tại đường dẫn /ws-qrwait.
 
-    Topics matching Detailed Design Section 4.4:
-    - /topic/ticket/{ticketId}
-    - /topic/queue/{queueId}
-    - /topic/branch/{branchId}/tv
-    - /topic/staff/{branchId}
+    Các kênh phát tin (theo Thiết kế chi tiết Mục 4.4):
+    - /topic/ticket/{ticketId}    : Gửi riêng cho điện thoại khách đang chờ
+    - /topic/queue/{queueId}      : Cập nhật tiến độ chung của hàng chờ
+    - /topic/branch/{branchId}/tv : Phát lệnh gọi số & đổi QR lên màn hình TV
+    - /topic/staff/{branchId}     : Đồng bộ danh sách chờ & xác nhận khách tới cho nhân viên
     """
 
     def __init__(self) -> None:
@@ -20,11 +20,11 @@ class ConnectionManager:
         self._socket_topics: Dict[WebSocket, Set[str]] = defaultdict(set)
 
     async def connect(self, websocket: WebSocket) -> None:
-        """Accept incoming WebSocket handshake."""
+        """Chấp nhận kết nối WebSocket mới từ trình duyệt."""
         await websocket.accept()
 
     def disconnect(self, websocket: WebSocket) -> None:
-        """Clean up all topic subscriptions when client disconnects."""
+        """Dọn dẹp toàn bộ kênh đã đăng ký khi người dùng tắt trang web hoặc rớt mạng."""
         topics = self._socket_topics.pop(websocket, set())
         for topic in topics:
             self._topics[topic].discard(websocket)
@@ -32,24 +32,25 @@ class ConnectionManager:
                 self._topics.pop(topic, None)
 
     def subscribe(self, websocket: WebSocket, topic: str) -> None:
-        """Subscribe a client socket to a specific topic channel.
+        """Đăng ký cho một trình duyệt lắng nghe tin nhắn của một kênh (topic).
 
-        TODO:
-        1. Validate topic format (whitelist /topic/ticket/*, /topic/queue/*, /topic/branch/*/tv, /topic/staff/*).
-        2. For /topic/staff/{branchId}, optionally validate JWT query/auth frame.
+        CẦN LÀM THÊM (bảo mật):
+        1. Kiểm tra định dạng topic hợp lệ (/topic/ticket/*, /topic/queue/*, /topic/branch/*/tv, /topic/staff/*).
+        2. Với kênh nhân viên /topic/staff/{branchId}, có thể kiểm tra thêm JWT nếu cần.
         """
         self._topics[topic].add(websocket)
         self._socket_topics[websocket].add(topic)
 
     def unsubscribe(self, websocket: WebSocket, topic: str) -> None:
+        """Hủy đăng ký lắng nghe kênh."""
         self._topics[topic].discard(websocket)
         self._socket_topics[websocket].discard(topic)
 
     async def broadcast(self, topic: str, payload: Dict[str, Any]) -> None:
-        """Broadcast JSON payload to all subscribers of `topic`.
+        """Phát tin nhắn JSON tới tất cả thiết bị đang theo dõi kênh `topic`.
 
-        CRITICAL: Services MUST only invoke this AFTER `await db.commit()` succeeds
-        (After-Commit WebSocket principle in Detailed Design Section 3.1).
+        QUAN TRỌNG: Trong các file Service, CHỈ ĐƯỢC gọi hàm này SAU KHI `await db.commit()`
+        thành công, để đảm bảo khi màn hình nhận tin và gọi lại API thì dữ liệu đã nằm sẵn trong DB.
         """
         subscribers = list(self._topics.get(topic, ()))
         if not subscribers:

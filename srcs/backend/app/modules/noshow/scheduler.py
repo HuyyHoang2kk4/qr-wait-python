@@ -5,29 +5,28 @@ scheduler = AsyncIOScheduler()
 
 
 async def cancel_expired_noshow_tickets() -> None:
-    """Background cron job running every 15 seconds to expire NO_SHOW tickets past 15-min grace period (FR-033, BRL-007).
+    """Job chạy ngầm mỗi 15 giây để tự động hủy các vé NO_SHOW quá hạn 15 phút (FR-033, BRL-007).
 
-    Matches Detailed Design Section 5.4:
-    TODO:
-    1. Open AsyncSession from async_session_factory.
-    2. Lock batch up to 100 rows using PostgreSQL SKIP LOCKED:
+    CẦN LÀM (theo Thiết kế chi tiết Mục 5.4):
+    1. Mở phiên kết nối Database từ `async_session_factory`.
+    2. Khóa tối đa 100 vé hết hạn bằng `SKIP LOCKED`:
        SELECT * FROM tickets
        WHERE status = 'NO_SHOW' AND cancel_scheduled_at <= NOW()
        LIMIT 100 FOR UPDATE SKIP LOCKED
-    3. For each locked ticket:
-       - Update status = 'CANCELLED', cancelled_at = NOW(), cancellation_reason = 'NO_SHOW_TIMEOUT_15MIN'.
-       - Partial unique index `uq_tickets_active_device_per_queue` automatically frees device_token.
-       - Append TicketAuditLog (NO_SHOW -> CANCELLED).
-    4. `await db.commit()`.
-    5. AFTER COMMIT:
-       - Broadcast TICKET_CANCELLED to /topic/ticket/{ticketId}
-       - Broadcast STAFF_QUEUE_UPDATED to /topic/staff/{branchId}
+    3. Với từng vé tìm thấy:
+       - Đổi `status = 'CANCELLED'`, `cancelled_at = NOW()`, `cancellation_reason = 'NO_SHOW_TIMEOUT_15MIN'`.
+       - Nhờ Partial Unique Index `uq_tickets_active_device_per_queue`, `device_token` tự động được giải phóng để khách lấy số mới.
+       - Ghi `TicketAuditLog` (NO_SHOW -> CANCELLED).
+    4. Gọi `await db.commit()`.
+    5. SAU KHI COMMIT:
+       - Bắn `TICKET_CANCELLED` xuống `/topic/ticket/{ticketId}`
+       - Bắn `STAFF_QUEUE_UPDATED` lên `/topic/staff/{branchId}`
     """
     return None
 
 
 def start_noshow_scheduler() -> None:
-    """Start AsyncIOScheduler during FastAPI lifespan startup."""
+    """Khởi động bộ lập lịch chạy ngầm 15 giây khi FastAPI bắt đầu chạy."""
     if not scheduler.running:
         scheduler.add_job(
             cancel_expired_noshow_tickets,
@@ -40,6 +39,6 @@ def start_noshow_scheduler() -> None:
 
 
 def stop_noshow_scheduler() -> None:
-    """Gracefully shut down scheduler during FastAPI lifespan shutdown."""
+    """Tắt bộ lập lịch gọn gàng khi server dừng."""
     if scheduler.running:
         scheduler.shutdown(wait=False)

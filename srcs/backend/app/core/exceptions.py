@@ -10,7 +10,7 @@ from app.core.error_codes import ErrorCode
 
 
 class BusinessException(Exception):
-    """Domain exception mapped to standardized ApiErrorResponse."""
+    """Lỗi nghiệp vụ chuẩn của hệ thống (tự động chuyển thành JSON báo lỗi theo SRS Mục 13.2)."""
 
     def __init__(
         self,
@@ -45,7 +45,7 @@ def _error_response(
 
 
 def register_exception_handlers(app: FastAPI) -> None:
-    """Register global exception handlers for BusinessException, ValidationError, and Optimistic Lock."""
+    """Đăng ký bộ bắt lỗi tập trung cho: Lỗi nghiệp vụ, Lỗi dữ liệu đầu vào, và Lỗi xung đột đồng thời."""
 
     @app.exception_handler(BusinessException)
     async def business_exception_handler(_: Request, exc: BusinessException) -> JSONResponse:
@@ -62,7 +62,7 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(StaleDataError)
     async def optimistic_lock_handler(_: Request, __: StaleDataError) -> JSONResponse:
-        # BRL-008: SQLAlchemy version_id_col mismatch -> 409 ERR_CONCURRENT_CONFLICT
+        # BRL-008: Khi 2 thao tác đụng nhau (sai cột version) -> trả về 409 ERR_CONCURRENT_CONFLICT
         return _error_response(
             status.HTTP_409_CONFLICT,
             ErrorCode.ERR_CONCURRENT_CONFLICT,
