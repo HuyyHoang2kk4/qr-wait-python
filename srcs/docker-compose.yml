@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: qrwait-postgres
+    environment:
+      POSTGRES_DB: qrwait
+      POSTGRES_USER: qrwait
+      POSTGRES_PASSWORD: qrwait_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qrwait -d qrwait"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: qrwait-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@qrwait.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
