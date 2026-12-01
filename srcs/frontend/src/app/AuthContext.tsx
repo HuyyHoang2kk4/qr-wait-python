@@ -14,23 +14,61 @@ export interface AuthUser {
 interface AuthContextValue {
   user: AuthUser | null;
   setUser: (user: AuthUser | null) => void;
+  loginDemo: (role: UserRole, displayName?: string, email?: string) => AuthUser;
   logout: () => void;
 }
 
+const AUTH_STORAGE_KEY = 'qrwait_demo_user';
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const [user, setUserState] = useState<AuthUser | null>(() => {
+    try {
+      const saved = localStorage.getItem(AUTH_STORAGE_KEY);
+      return saved ? (JSON.parse(saved) as AuthUser) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const setUser = (nextUser: AuthUser | null) => {
+    setUserState(nextUser);
+    if (nextUser) {
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+    } else {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+    }
+  };
+
+  /** Đăng nhập chế độ xem thử UI trước khi nối API Python thật */
+  const loginDemo = (
+    role: UserRole,
+    displayName = role === 'STAFF' ? 'Nhân viên Quầy 01' : 'Quản trị viên',
+    email = role === 'STAFF' ? 'staff@qrwait.vn' : 'admin@qrwait.vn'
+  ): AuthUser => {
+    const demoUser: AuthUser = {
+      id: 'demo-user-001',
+      organizationId: 'demo-org-001',
+      displayName,
+      email,
+      role,
+      branchIds: ['branch-q1'],
+    };
+    setUser(demoUser);
+    return demoUser;
+  };
 
   const logout = () => {
-    // CẦN LÀM: Gọi API POST /api/v1/auth/logout kèm refreshToken rồi xóa bộ nhớ tạm.
+    // CẦN LÀM: Gọi API POST /api/v1/auth/logout khi đã nối Backend.
     localStorage.removeItem('qrwait_access_token');
     localStorage.removeItem('qrwait_refresh_token');
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, setUser, logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, setUser, loginDemo, logout }}>
+      {children}
+    </AuthContext.Provider>
   );
 }
 
